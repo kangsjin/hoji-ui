@@ -39,6 +39,8 @@ const initialLines: MemoLine[] = [emptyLine()];
 export default function HomePage() {
   const router = useRouter();
   const { status } = useSession();
+  const environmentLabel =
+    process.env.NEXT_PUBLIC_APP_ENV === "prod" ? "production" : "local";
   const [lines, setLines] = useState<MemoLine[]>(initialLines);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [view, setView] = useState<"write" | "queue" | "history">("write");
@@ -123,7 +125,7 @@ export default function HomePage() {
         </div>
         <div className="topbar-actions">
           <AuthStatus />
-          <span className="connection"><i /> local</span>
+          <span className="connection"><i /> {environmentLabel}</span>
         </div>
       </header>
 

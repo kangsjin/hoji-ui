@@ -60,9 +60,12 @@ AUTH_SECRET=generate-a-long-random-secret
 AUTH_GOOGLE_ID=your-google-client-id
 AUTH_GOOGLE_SECRET=your-google-client-secret
 AUTH_ALLOWED_EMAILS=your-email@gmail.com
+NEXTAUTH_URL=http://localhost:3000
 ```
 
 Only email addresses listed in `AUTH_ALLOWED_EMAILS` can sign in. For multiple users, separate addresses with commas:
+
+Use `NEXTAUTH_URL=https://hojicha.nijoos.com` on the VPS.
 
 ```env
 AUTH_ALLOWED_EMAILS=first@gmail.com,second@gmail.com
