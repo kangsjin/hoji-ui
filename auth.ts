@@ -1,6 +1,13 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
+const allowedEmails = new Set(
+  (process.env.AUTH_ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+);
+
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
@@ -12,6 +19,10 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   callbacks: {
+    signIn({ user }) {
+      const email = user.email?.trim().toLowerCase();
+      return Boolean(email && allowedEmails.has(email));
+    },
     jwt({ token, profile, user }) {
       if (profile?.sub) token.userId = profile.sub;
       if (user?.id) token.userId = user.id;

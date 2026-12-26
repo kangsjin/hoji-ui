@@ -51,6 +51,7 @@ h2 { font-size: 21px; letter-spacing: -0.04em; }
 .login-card { border: 1px solid var(--black); max-width: 390px; padding: 42px 32px; width: 100%; }
 .login-card h1 { font-size: 34px; margin-bottom: 20px; }
 .login-copy { color: #555; font-size: 14px; line-height: 1.6; margin-bottom: 28px; }
+.login-error { border: 1px solid #bbb; color: #333; font-size: 12px; line-height: 1.5; margin: -10px 0 20px; padding: 10px 12px; }
 .google-button { align-items: center; background: var(--black); border: 1px solid var(--black); color: white; display: flex; gap: 10px; justify-content: center; padding: 14px; width: 100%; }
 .google-mark { background: white; border-radius: 50%; color: var(--black); font-weight: 700; height: 20px; line-height: 20px; width: 20px; }
 .login-note { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 18px; }

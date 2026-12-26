@@ -59,6 +59,13 @@ The Google login UI uses Auth.js. Configure the following environment variables 
 AUTH_SECRET=generate-a-long-random-secret
 AUTH_GOOGLE_ID=your-google-client-id
 AUTH_GOOGLE_SECRET=your-google-client-secret
+AUTH_ALLOWED_EMAILS=your-email@gmail.com
+```
+
+Only email addresses listed in `AUTH_ALLOWED_EMAILS` can sign in. For multiple users, separate addresses with commas:
+
+```env
+AUTH_ALLOWED_EMAILS=first@gmail.com,second@gmail.com
 ```
 
 The current implementation creates a Next.js session. User-specific JWT validation in the Go API will be added in a later backend step.
