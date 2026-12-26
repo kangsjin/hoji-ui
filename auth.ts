@@ -19,7 +19,6 @@ export const authOptions: NextAuthOptions = {
       if (user?.email) token.email = user.email;
       if (profile?.name) token.name = profile.name;
       if (user?.name) token.name = user.name;
-      if (profile?.picture) token.picture = profile.picture;
       if (user?.image) token.picture = user.image;
       return token;
     },
