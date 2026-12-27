@@ -45,7 +45,7 @@ h2 { font-size: 21px; letter-spacing: -0.04em; }
 .is-bold { font-weight: 700; }.align-left { text-align: left; }.align-center { text-align: center; }
 .paper-footer { bottom: 13px; color: #aaa; font-size: 8px; letter-spacing: .12em; position: absolute; right: 20px; }
 .json-preview { background: #fafafa; color: #666; font-size: 10px; margin: 19px 0 0; max-height: 170px; overflow: auto; padding: 15px; white-space: pre-wrap; }
-.list-panel { max-width: 720px; }.empty { border-top: 1px solid var(--black); color: var(--muted); font-size: 13px; padding: 32px 0; }.job-list { border-top: 1px solid var(--black); }.job-card { border-bottom: 1px solid var(--line); padding: 17px 0; }.job-card time { color: var(--muted); font-size: 11px; }.job-card p { margin-top: 10px; }.status { font-size: 11px; font-weight: 700; }.status.queued { color: var(--black); }.status.printed { color: #555; }.status.failed { color: #999; }
+.list-panel { max-width: 720px; }.empty { border-top: 1px solid var(--black); color: var(--muted); font-size: 13px; padding: 32px 0; }.job-list { border-top: 1px solid var(--black); }.job-card { border-bottom: 1px solid var(--line); padding: 17px 0; }.job-card time { color: var(--muted); font-size: 11px; }.job-card > div { margin-bottom: 10px; }.status { font-size: 11px; font-weight: 700; }.status.queued { color: var(--black); }.status.printed { color: #555; }.status.failed { color: #999; }
 .login-shell { align-items: center; display: flex; justify-content: center; min-height: 100vh; padding: 20px; }
 .auth-loading { align-items: center; display: flex; justify-content: center; min-height: 100vh; color: var(--muted); font-size: 13px; }
 .login-card { border: 1px solid var(--black); max-width: 390px; padding: 42px 32px; width: 100%; }

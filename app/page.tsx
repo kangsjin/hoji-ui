@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import AuthStatus from "./auth-status";
 
@@ -21,9 +21,9 @@ type MemoDocument = {
 };
 
 type Job = {
-  id: string;
+  id: number;
   document: MemoDocument;
-  status: "queued" | "printed" | "failed";
+  status: "queued" | "acked" | "printed" | "failed";
   createdAt: string;
 };
 
@@ -43,8 +43,47 @@ export default function HomePage() {
     process.env.NEXT_PUBLIC_APP_ENV === "prod" ? "production" : "local";
   const [lines, setLines] = useState<MemoLine[]>(initialLines);
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [view, setView] = useState<"write" | "queue" | "history">("write");
+  const pathname = usePathname();
+  const [homeView, setHomeView] = useState<"write" | "queue" | "history">("write");
+  const view = pathname === "/memos" ? "all" : homeView;
+
+  function setView(next: typeof view) {
+    if (next === view) return;
+    if (next !== "all") setHomeView(next);
+    const path = next === "all" ? "/memos" : "/";
+    if (path !== pathname) window.history.pushState(null, "", path);
+  }
+
   const [message, setMessage] = useState("");
+
+  const [revision, setRevision] = useState(0);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const controller = new AbortController();
+    async function loadJobs() {
+      setLoadState("loading");
+      try {
+        const response = await fetch("/api/jobs", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Cannot load jobs");
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Invalid jobs");
+        if (!controller.signal.aborted) {
+          setJobs(data);
+          setLoadState("ready");
+        }
+      } catch {
+        if (!controller.signal.aborted) setLoadState("error");
+      }
+    }
+    loadJobs();
+    return () => controller.abort();
+  }, [status, view, revision]);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -87,15 +126,8 @@ export default function HomePage() {
       return;
     }
 
-    const newJob: Job = {
-      id: crypto.randomUUID(),
-      document,
-      status: "queued",
-      createdAt: new Date().toLocaleString("ko-KR"),
-    };
-
-    setJobs((current) => [newJob, ...current]);
-    setMessage("Added to the print queue.");
+    setSending(true);
+    setMessage("");
 
     try {
       const response = await fetch("/api/jobs", {
@@ -106,11 +138,14 @@ export default function HomePage() {
       if (!response.ok) {
         throw new Error(`API request failed: ${response.status}`);
       }
+      setRevision((value) => value + 1);
+      setMessage("Added to the print queue.");
+      setLines((current) => current === lines ? [emptyLine()] : current);
     } catch {
-      setMessage("Added locally, but could not connect to the Go server.");
+      setMessage("Could not confirm submission. Check All memos before retrying.");
+    } finally {
+      setSending(false);
     }
-
-    setLines([emptyLine()]);
   }
 
   const queuedJobs = jobs.filter((job) => job.status === "queued");
@@ -137,10 +172,16 @@ export default function HomePage() {
           New memo
         </button>
         <button
+          className={view === "all" ? "active" : ""}
+          onClick={() => setView("all")}
+        >
+          All memos
+        </button>
+        <button
           className={view === "queue" ? "active" : ""}
           onClick={() => setView("queue")}
         >
-          Print queue <b>{queuedJobs.length}</b>
+          Print queue {loadState === "ready" && <b>{queuedJobs.length}</b>}
         </button>
         <button
           className={view === "history" ? "active" : ""}
@@ -232,7 +273,7 @@ export default function HomePage() {
             <button className="add-line" onClick={addLine}>
               + Add line
             </button>
-            <button className="primary-button" onClick={submitJob}>
+            <button className="primary-button" disabled={sending} onClick={submitJob}>
               Add to print queue <span>→</span>
             </button>
             {message && (
@@ -269,63 +310,64 @@ export default function HomePage() {
         </section>
       )}
 
-      {view === "queue" && (
+      {view !== "write" && (
         <JobList
-          title="Current print queue"
-          jobs={queuedJobs}
-          empty="There are no memos waiting to print."
-        />
-      )}
-      {view === "history" && (
-        <JobList
-          title="Print history"
-          jobs={historyJobs}
-          empty="There is no print history yet."
+          view={view}
+          jobs={view === "all" ? jobs : view === "queue" ? queuedJobs : historyJobs}
+          loadState={loadState}
+          refresh={() => setRevision((value) => value + 1)}
         />
       )}
     </main>
   );
 }
 
+const lists = {
+  all: ["All memos", "No memos have been sent to this printer yet."],
+  queue: ["Current print queue", "There are no memos waiting to print."],
+  history: ["Print history", "There is no print history yet."],
+};
+
 function JobList({
-  title,
-  jobs,
-  empty,
+  view, jobs, loadState, refresh,
 }: {
-  title: string;
+  view: keyof typeof lists;
   jobs: Job[];
-  empty: string;
+  loadState: "loading" | "ready" | "error";
+  refresh: () => void;
 }) {
+  const [title, empty] = lists[view];
   return (
     <section className="list-panel">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">JOBS</p>
+          <p className="eyebrow">SHARED PRINTER</p>
           <h2>{title}</h2>
         </div>
+        <button className="text-button" onClick={refresh} disabled={loadState === "loading"}>
+          Refresh
+        </button>
       </div>
-      {jobs.length === 0 ? (
-        <div className="empty">{empty}</div>
+      {loadState !== "ready" || jobs.length === 0 ? (
+        <div className="empty" role="status">
+          {loadState === "loading" ? "Loading memos…" : loadState === "error"
+            ? "Could not load memos. Select Refresh to try again." : empty}
+        </div>
       ) : (
         <div className="job-list">
           {jobs.map((job) => (
             <article className="job-card" key={job.id}>
               <div>
                 <span className={`status ${job.status}`}>
-                  {job.status === "queued"
-                    ? "Queued"
-                    : job.status === "printed"
-                    ? "Printed"
-                    : "Failed"}
+                  {{ queued: "Queued", acked: "Printed", printed: "Printed", failed: "Failed" }[job.status] ?? job.status}
                 </span>
-                <time>{job.createdAt}</time>
+                <time dateTime={job.createdAt}>{new Date(job.createdAt).toLocaleString()}</time>
               </div>
-              <p>
-                {job.document.lines
-                  .map((line) => line.text)
-                  .filter(Boolean)
-                  .join(" / ")}
-              </p>
+              {job.document.lines?.map((line, index) => (
+                <p key={index} className={`preview-line size-${line.fontSize} ${line.bold ? "is-bold" : ""} align-${line.align}`}>
+                  {line.text || " "}
+                </p>
+              ))}
             </article>
           ))}
         </div>

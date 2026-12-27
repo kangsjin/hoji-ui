@@ -48,7 +48,7 @@ function createApiToken(session: {
   return `${unsignedToken}.${signature}`;
 }
 
-export async function POST(request: Request) {
+async function proxyJobs(request: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
@@ -67,20 +67,23 @@ export async function POST(request: Request) {
   }
 
   const upstream = await fetch(`${apiBaseUrl}/jobs`, {
-    method: "POST",
+    method: request.method,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiToken}`,
     },
-    body: await request.text(),
+    body: request.method === "POST" ? await request.text() : undefined,
     cache: "no-store",
   });
 
   return new Response(await upstream.text(), {
     status: upstream.status,
     headers: {
+      "Cache-Control": "private, no-store",
       "Content-Type":
         upstream.headers.get("content-type") ?? "application/json",
     },
   });
 }
+
+export { proxyJobs as GET, proxyJobs as POST };
