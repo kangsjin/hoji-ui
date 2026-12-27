@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import AuthStatus from "./auth-status";
 
-type FontSize = "small" | "normal" | "large";
+type FontSize = "normal" | "large";
 type Align = "left" | "center";
 
 type MemoLine = {
@@ -25,6 +25,12 @@ type Job = {
   document: MemoDocument;
   status: "queued" | "acked" | "printed" | "failed";
   createdAt: string;
+};
+
+type Feedback = {
+  type: "success" | "error";
+  title: string;
+  detail: string;
 };
 
 const emptyLine = (): MemoLine => ({
@@ -54,11 +60,17 @@ export default function HomePage() {
     if (path !== pathname) window.history.pushState(null, "", path);
   }
 
-  const [message, setMessage] = useState("");
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   const [revision, setRevision] = useState(0);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timeout = window.setTimeout(() => setFeedback(null), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [feedback]);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -122,12 +134,16 @@ export default function HomePage() {
 
   async function submitJob() {
     if (!lines.some((line) => line.text.trim())) {
-      setMessage("Enter at least one line of text.");
+      setFeedback({
+        type: "error",
+        title: "Nothing to add",
+        detail: "Enter at least one line of text before adding it to the queue.",
+      });
       return;
     }
 
     setSending(true);
-    setMessage("");
+    setFeedback(null);
 
     try {
       const response = await fetch("/api/jobs", {
@@ -139,10 +155,18 @@ export default function HomePage() {
         throw new Error(`API request failed: ${response.status}`);
       }
       setRevision((value) => value + 1);
-      setMessage("Added to the print queue.");
+      setFeedback({
+        type: "success",
+        title: "Added to the print queue",
+        detail: "Your memo was submitted successfully.",
+      });
       setLines((current) => current === lines ? [emptyLine()] : current);
     } catch {
-      setMessage("Could not confirm submission. Check All memos before retrying.");
+      setFeedback({
+        type: "error",
+        title: "Could not add to the print queue",
+        detail: "The server did not confirm the submission. Check All memos and try again.",
+      });
     } finally {
       setSending(false);
     }
@@ -234,7 +258,6 @@ export default function HomePage() {
                       }
                       aria-label="Text size"
                     >
-                      <option value="small">Small</option>
                       <option value="normal">Normal</option>
                       <option value="large">Large</option>
                     </select>
@@ -276,10 +299,20 @@ export default function HomePage() {
             <button className="primary-button" disabled={sending} onClick={submitJob}>
               Add to print queue <span>→</span>
             </button>
-            {message && (
-              <p className="message" role="status">
-                {message}
-              </p>
+            {feedback && (
+              <div
+                className={`feedback ${feedback.type}`}
+                role={feedback.type === "error" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                <span className="feedback-icon" aria-hidden="true">
+                  {feedback.type === "success" ? "✓" : "!"}
+                </span>
+                <div>
+                  <strong>{feedback.title}</strong>
+                  <p>{feedback.detail}</p>
+                </div>
+              </div>
             )}
           </div>
 
@@ -303,9 +336,6 @@ export default function HomePage() {
               ))}
               <span className="paper-footer">HOJI / 58MM</span>
             </div>
-            <pre className="json-preview">
-              {JSON.stringify(document, null, 2)}
-            </pre>
           </div>
         </section>
       )}
@@ -356,7 +386,7 @@ function JobList({
       ) : (
         <div className="job-list">
           {jobs.map((job) => (
-            <article className="job-card" key={job.id}>
+            <article className="job-card paper" key={job.id}>
               <div>
                 <span className={`status ${job.status}`}>
                   {{ queued: "Queued", acked: "Printed", printed: "Printed", failed: "Failed" }[job.status] ?? job.status}

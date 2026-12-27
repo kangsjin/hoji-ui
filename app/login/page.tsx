@@ -18,7 +18,7 @@ export default function LoginPage() {
         <p className="login-copy">Sign in to create memos and use the print queue.</p>
         {accessDenied && (
           <p className="login-error" role="alert">
-            Only approved users can sign in to Hoji.
+            Sorry, only approved testers can sign in at this time.
           </p>
         )}
         <button className="google-button" onClick={() => signIn("google", { callbackUrl: "/" })}>

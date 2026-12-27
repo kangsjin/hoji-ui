@@ -37,21 +37,32 @@ h2 { font-size: 21px; letter-spacing: -0.04em; }
 .add-line { background: none; border: 0; color: var(--muted); font-size: 12px; margin: 15px 0 31px; padding: 0; }
 .primary-button { background: var(--black); border: 1px solid var(--black); color: white; padding: 15px 18px; width: 100%; }
 .primary-button span { float: right; }
-.message { font-size: 12px; margin-top: 13px; }
+.feedback { align-items: flex-start; display: flex; gap: 12px; margin-top: 16px; padding: 15px 16px; }
+.feedback.success { background: #edf7ee; border: 1px solid #9bc8a0; color: #174b20; }
+.feedback.error { background: #fff1f0; border: 1px solid #dfaaa5; color: #7a2018; }
+.feedback-icon { align-items: center; border: 1px solid currentColor; border-radius: 50%; display: inline-flex; flex: 0 0 21px; font-size: 13px; font-weight: 700; height: 21px; justify-content: center; line-height: 1; margin-top: 1px; width: 21px; }
+.feedback strong { display: block; font-size: 13px; margin-bottom: 4px; }
+.feedback p { font-size: 12px; line-height: 1.45; }
 .preview-panel { border-left: 1px solid var(--line); padding-left: 44px; }
-.paper { background: var(--paper); min-height: 310px; padding: 28px 25px 20px; position: relative; }
+.paper { background: #fff; border: 1px solid #e3e3df; box-shadow: 0 12px 28px rgba(17, 17, 17, .08); margin: 0 auto; max-width: 280px; min-height: 360px; padding: 30px 24px 34px; position: relative; }
 .preview-line { line-height: 1.45; margin: 0; min-height: 22px; white-space: pre-wrap; word-break: break-word; }
 .size-small { font-size: 12px; }.size-normal { font-size: 16px; }.size-large { font-size: 22px; }
 .is-bold { font-weight: 700; }.align-left { text-align: left; }.align-center { text-align: center; }
 .paper-footer { bottom: 13px; color: #aaa; font-size: 8px; letter-spacing: .12em; position: absolute; right: 20px; }
-.json-preview { background: #fafafa; color: #666; font-size: 10px; margin: 19px 0 0; max-height: 170px; overflow: auto; padding: 15px; white-space: pre-wrap; }
-.list-panel { max-width: 720px; }.empty { border-top: 1px solid var(--black); color: var(--muted); font-size: 13px; padding: 32px 0; }.job-list { border-top: 1px solid var(--black); }.job-card { border-bottom: 1px solid var(--line); padding: 17px 0; }.job-card time { color: var(--muted); font-size: 11px; }.job-card > div { margin-bottom: 10px; }.status { font-size: 11px; font-weight: 700; }.status.queued { color: var(--black); }.status.printed { color: #555; }.status.failed { color: #999; }
+.list-panel { max-width: 720px; }
+.empty { background: #fafaf8; border: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 32px 24px; }
+.job-list { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 20px; }
+.job-card.paper { margin: 0; padding: 30px 24px 34px; width: 280px; }
+.job-card time { color: var(--muted); font-size: 11px; }
+.job-card > div { align-items: center; display: flex; justify-content: space-between; margin-bottom: 16px; }
+.status { border: 1px solid currentColor; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 4px 8px; text-transform: uppercase; }
+.status.queued { color: var(--black); }.status.printed { color: #555; }.status.failed { color: #999; }
 .login-shell { align-items: center; display: flex; justify-content: center; min-height: 100vh; padding: 20px; }
 .auth-loading { align-items: center; display: flex; justify-content: center; min-height: 100vh; color: var(--muted); font-size: 13px; }
 .login-card { border: 1px solid var(--black); max-width: 390px; padding: 42px 32px; width: 100%; }
 .login-card h1 { font-size: 34px; margin-bottom: 20px; }
 .login-copy { color: #555; font-size: 14px; line-height: 1.6; margin-bottom: 28px; }
-.login-error { border: 1px solid #bbb; color: #333; font-size: 12px; line-height: 1.5; margin: -10px 0 20px; padding: 10px 12px; }
+.login-error { background: #fff1f0; border: 1px solid #dfaaa5; color: #8b2118; font-size: 13px; font-weight: 700; line-height: 1.5; margin: -10px 0 20px; padding: 12px 14px; }
 .google-button { align-items: center; background: var(--black); border: 1px solid var(--black); color: white; display: flex; gap: 10px; justify-content: center; padding: 14px; width: 100%; }
 .google-mark { background: white; border-radius: 50%; color: var(--black); font-weight: 700; height: 20px; line-height: 20px; width: 20px; }
 .login-note { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 18px; }
