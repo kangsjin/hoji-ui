@@ -4,6 +4,13 @@
 
 Hoji UI is a Next.js web application for composing memos and submitting print jobs to the Hoji API. It provides line-by-line memo editing, print preview, print queue/history views, and Google sign-in with an email allowlist.
 
+![Hoji system overview](docs/hoji-architecture.png)
+
+## Related repositories
+
+- [Hoji server](https://github.com/kangsjin/hoji)
+- [Hoji firmware](https://github.com/kangsjin/hoji-firmware)
+
 ## Production
 
 The production UI is available at [https://hojicha.nijoos.com](https://hojicha.nijoos.com).
